@@ -1,0 +1,84 @@
+{% extends 'base.html' %} {% block content %}
+
+<main>
+  <div class="container">
+    <div class="page-title">내가 만든 설문 관리</div>
+    <div class="card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>설문 제목</th>
+            <th>상태</th>
+
+            <th>관리 액션</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for survey in surveys %}
+          <tr>
+            <td>
+              {% if survey.visibility == 'PRIVATE' : %} [비공개] {% endif %}
+              {{survey.title}}
+            </td>
+            <td>{{survey.status}}</td>
+
+            <td class="action-btns">
+              <a
+                href="{{ url_for('survey.surveyresult', id=survey.id)}}"
+                class="btn btn-secondary"
+                style="padding: 0.4rem"
+              >
+                결과보기
+              </a>
+              {%if survey.status == 'ACTIVE' :%}
+              <a
+                href="{{url_for('survey.survey_close', id=survey.id)}}"
+                class="btn btn-danger"
+                style="padding: 0.4rem"
+              >
+                마감
+              </a>
+              {% if survey.visibility == 'PRIVATE' : %}
+              <a
+                href="{{url_for('survey_private.surveyinvites', id=survey.id)}}"
+                class="btn btn-primary"
+                style="padding: 0.4rem"
+              >
+                초대관리
+              </a>
+              {% endif %} {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="pagination">
+        {% if current_page > 1 %}
+        <a
+          href="/mysurveys?user={{ uid }}&page={{ current_page - 1 }}"
+          class="page-btn"
+          >&lt;</a
+        >
+        {% else %}
+        <a class="page-btn" style="color: #ccc; cursor: not-allowed">&lt;</a>
+        {% endif %} {% for p in range(1, total_pages + 1) %}
+        <a
+          href="/mysurveys?user={{ uid }}&page={{ p }}"
+          class="page-btn {% if p == current_page %}active{% endif %}"
+        >
+          {{ p }}
+        </a>
+        {% endfor %} {% if current_page < total_pages %}
+        <a
+          href="/mysurveys?user={{ uid }}&page={{ current_page + 1 }}"
+          class="page-btn"
+          >&gt;</a
+        >
+        {% else %}
+        <a class="page-btn" style="color: #ccc; cursor: not-allowed">&gt;</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

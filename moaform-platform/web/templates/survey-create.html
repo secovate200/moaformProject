@@ -1,0 +1,108 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container">
+  <div class="page-title">새 설문 만들기</div>
+  <div class="card">
+    <form action="{{url_for('survey.survey_create') }}" method="POST">
+      <div class="form-group">
+        <label class="form-label">설문 제목</label>
+        <input
+          type="text"
+          class="form-control"
+          name="title"
+          placeholder="제목 입력"
+          required
+        />
+      </div>
+      <div class="form-group">
+        <label class="form-label">설문 설명</label>
+        <textarea class="form-control" name="description" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">공개 설정</label>
+        <select class="form-control" name="is_public">
+          <option value="PUBLIC">전체 공개</option>
+          <option value="PRIVATE">비공개</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">마감 일시</label>
+        <input
+          type="datetime-local"
+          class="form-control"
+          name="end_date"
+          required
+        />
+      </div>
+
+      <hr
+        style="
+          border: 0;
+          border-top: 1px solid var(--border-color);
+          margin: 2rem 0;
+        "
+      />
+
+      <div id="create-questions-container">
+        <div class="question-block" id="q_1">
+          <div class="question-header">
+            <span class="question-title">문항 1</span>
+          </div>
+          <div class="form-group">
+            <input
+              type="text"
+              class="form-control"
+              name="q_text[]"
+              placeholder="질문을 입력하세요"
+              required
+            />
+          </div>
+          <div>
+            <select
+              class="form-control"
+              name="q_type[]"
+              onchange="MoaformApp.toggleQuestionType(this, 'options_1')"
+            >
+              <option value="MULTIPLE_CHOICE">객관식 (단일 선택)</option>
+              <option value="SHORT_ANSWER">주관식 (단답형)</option>
+            </select>
+          </div>
+          <div id="options_1" class="options-container">
+            <div class="option-row">
+              <input
+                type="text"
+                class="form-control"
+                name="q_1_opts[]"
+                placeholder="옵션 1"
+                required
+              />
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-outline"
+              style="padding: 0.4rem 1rem; margin-top: 0.5rem"
+              onclick="MoaformApp.addOption('options_1', 1)"
+            >
+              옵션 추가
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline btn-full"
+        style="margin-bottom: 2rem"
+        onclick="MoaformApp.addQuestionMock()"
+      >
+        문항 추가
+      </button>
+
+      <div style="text-align: right">
+        <a href="/" class="btn btn-outline"> 취소 </a>
+        <button type="submit" class="btn btn-primary">배포하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

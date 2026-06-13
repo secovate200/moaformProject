@@ -1,0 +1,129 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container">
+  <div class="page-title">관리자 대시보드</div>
+  <div class="tab-nav">
+    <a href="{{url_for('admin.admin_surveys')}}" class="tab-btn active">
+      설문 관리
+    </a>
+    <a href="{{url_for('admin.admin_users')}}" class="tab-btn"> 사용자 관리 </a>
+  </div>
+
+  <div class="toolbar">
+    <form
+      action="{{url_for('admin.admin_surveys')}}"
+      method="GET"
+      class="search-box"
+    >
+      <input
+        type="text"
+        name="search"
+        class="search-input"
+        value="{{ search_query }}"
+        placeholder="설문 제목, 작성자 이메일 검색"
+      />
+      <button
+        type="submit"
+        class="search-btn"
+        style="border: none; cursor: pointer"
+      >
+        검색
+      </button>
+    </form>
+  </div>
+
+  <div class="card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>설문 제목</th>
+          <th>작성자</th>
+          <th>생성일</th>
+          <th>상태</th>
+          <th>관리 액션</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for survey in surveys %}
+        <tr>
+          <td>{{ survey.title }}</td>
+          <td>
+            {{ survey.creator_name }} <br /><small style="color: gray"
+              >{{ survey.creator_email }}</small
+            >
+          </td>
+          <td>
+            {{ survey.created_at.strftime('%Y.%m.%d') if survey.created_at else
+            '날짜 없음' }}
+          </td>
+
+          <td>
+            {% if survey.status == 'ACTIVE' %}
+            <span class="badge badge-active" style="color: blue">진행중</span>
+            {% else %}
+            <span class="badge badge-closed" style="color: red">마감됨</span>
+            {% endif %}
+          </td>
+
+          <td class="action-btns">
+            <a
+              href="{{ url_for('survey.surveyresult', id=survey.id) }}
+            "
+              class="btn btn-outline"
+            >
+              내용 보기
+            </a>
+            {% if survey.status == 'ACTIVE' %}
+            <form
+              action="{{ url_for('admin.admin_survey_close') }}"
+              method="POST"
+              style="display: inline"
+              onsubmit="
+                return confirm('정말 이 설문을 강제 종료하시겠습니까?');
+              "
+            >
+              <input type="hidden" name="survey_id" value="{{ survey.id }}" />
+              <button type="submit" class="btn btn-outline btn-danger">
+                강제 종료
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 2rem">
+            등록된 설문이 없습니다.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="pagination" style="margin-top: 2rem">
+      {% if current_page > 1 %}
+      <a
+        href="{{ url_for('admin.admin_surveys', search=search_query, page=current_page - 1) }}"
+        class="page-btn"
+        >&lt;</a
+      >
+      {% else %}
+      <a class="page-btn" style="color: #ccc; cursor: not-allowed">&lt;</a>
+      {% endif %} {% for p in range(1, total_pages + 1) %}
+      <a
+        href="{{ url_for('admin.admin_surveys', search=search_query, page=p) }}"
+        class="page-btn {% if p == current_page %}active{% endif %}"
+      >
+        {{ p }}
+      </a>
+      {% endfor %} {% if current_page < total_pages %}
+      <a
+        href="{{ url_for('admin.admin_surveys', search=search_query, page=current_page + 1) }}"
+        class="page-btn"
+        >&gt;</a
+      >
+      {% else %}
+      <a class="page-btn" style="color: #ccc; cursor: not-allowed">&gt;</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container-sm">
+  <div class="card">
+    <h1 class="page-title" style="justify-content: center; font-size: 2rem">
+      Moaform 로그인
+    </h1>
+    <form action="{{ url_for('auth.login') }}" method="POST">
+      <div class="form-group">
+        <label class="form-label">이메일</label>
+        <input type="email" name="email" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">비밀번호</label>
+        <input type="password" name="password" class="form-control" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">로그인</button>
+      <div style="text-align: center; margin-top: 1rem">
+        <a
+          href="{{ url_for('auth.register') }}"
+          style="color: var(--color-teal)"
+          >회원가입</a
+        >
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %} {% block content %}
+<main>
+  <div class="container">
+    <div class="page-title">초대받은 비공개 설문</div>
+    <div class="card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>설문 제목</th>
+            <th>초대자</th>
+            <th>내 응답 상태</th>
+            <th>참여</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for survey in surveys %}
+          <tr>
+            <td>{{survey.title}}</td>
+            <td>{{survey.creator_name}}</td>
+            <td style="color: var(--danger)">{{survey.response_status}}</td>
+            <td>
+              <a
+                href="{{url_for('survey.survey', sid=survey.id)}}"
+                class="btn btn-primary"
+              >
+                설문 참여
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="pagination">
+        {% if current_page > 1 %}
+        <a
+          href="/invitedsurveys?user={{ uid }}&page={{ current_page - 1 }}"
+          class="page-btn"
+          >&lt;</a
+        >
+        {% else %}
+        <a class="page-btn" style="color: #ccc; cursor: not-allowed">&lt;</a>
+        {% endif %} {% for p in range(1, total_pages + 1) %}
+        <a
+          href="/invitedsurveys?user={{ uid }}&page={{ p }}"
+          class="page-btn {% if p == current_page %}active{% endif %}"
+        >
+          {{ p }}
+        </a>
+        {% endfor %} {% if current_page < total_pages %}
+        <a
+          href="/invitedsurveys?user={{ uid }}&page={{ current_page + 1 }}"
+          class="page-btn"
+          >&gt;</a
+        >
+        {% else %}
+        <a class="page-btn" style="color: #ccc; cursor: not-allowed">&gt;</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

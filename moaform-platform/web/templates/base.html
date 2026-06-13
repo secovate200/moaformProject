@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moaform</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div id="toastMessage" class="message-box">메시지 내용</div>
+    <header class="header">
+      <a href="/" class="header-logo">
+        <img
+          src="{{url_for('static', filename='Moaform 로고 디자인 제안 (1).png')}}"
+          alt="Moaform Logo"
+          onerror="
+            this.src =
+              'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiMwMEU1RkYiLz48L3N2Zz4='
+          "
+        />
+        Moaform
+      </a>
+      <nav class="nav-links">
+        {% if 'user_id' in session: %}
+        <a href="/">홈</a>
+        <a href="{{ url_for('survey.my_surveys', user=session.user_id) }}"
+          >내 설문</a
+        >
+        <a
+          href="{{ url_for('survey_private.invited_surveys', user=session.user_id) }}"
+          >초대받은 설문</a
+        >
+        <a href="{{url_for('profile.profile', user=session.user_id)}}"
+          >내 정보</a
+        >
+        {%if session['role'] == "ADMIN" :%}
+        <a href="{{url_for('admin.admin_surveys')}}" class="text-danger"
+          >관리자</a
+        >
+        {% endif %}
+        <a
+          href="{{ url_for('auth.logout') }}"
+          class="btn btn-outline"
+          style="padding: 0.4rem 1rem"
+          >로그아웃</a
+        >
+        {% else: %}
+        <a
+          href="{{ url_for('auth.login') }}"
+          class="btn btn-outline"
+          style="padding: 0.4rem 1rem"
+          >로그인</a
+        >{% endif %}
+      </nav>
+    </header>
+
+    <div class="main-content">
+      <main>
+        <div class="container">{% block content %}{% endblock %}</div>
+      </main>
+    </div>
+    {% with messages = get_flashed_messages() %} {% if messages %} {% for
+    message in messages %}
+    <div id="server-flash-msg" style="display: none">{{ message }}</div>
+    {% endfor %} {% endif %} {% endwith %}
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const flashMsg = document.getElementById("server-flash-msg");
+        if (flashMsg && flashMsg.innerText.trim() !== "") {
+          MoaformApp.showMessage(flashMsg.innerText);
+        }
+      });
+    </script>
+  </body>
+</html>

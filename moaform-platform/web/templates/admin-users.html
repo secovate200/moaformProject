@@ -1,0 +1,157 @@
+{% extends 'base.html' %} {% block content %}
+
+<div class="container">
+  <div class="page-title">관리자 대시보드</div>
+  <div class="tab-nav">
+    <a href="{{url_for('admin.admin_surveys')}}" class="tab-btn"> 설문 관리 </a>
+    <a href="{{url_for('admin.admin_users')}}" class="tab-btn active">
+      사용자 관리
+    </a>
+  </div>
+
+  <div class="toolbar">
+    <form
+      action="{{url_for('admin.admin_users')}}"
+      method="GET"
+      class="search-box"
+      style="display: flex"
+    >
+      <input
+        type="text"
+        name="search"
+        class="search-input"
+        value="{{ search_query }}"
+        placeholder="사용자 이름, 이메일 검색"
+      />
+      <button type="submit" class="search-btn">검색</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>이메일</th>
+          <th>이름</th>
+          <th>가입일</th>
+          <th>상태</th>
+          <th>관리 액션</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.email }}</td>
+          <td>{{ u.name }}</td>
+          <td>
+            {{ u.created_at.strftime('%Y.%m.%d') if u.created_at else '알 수
+            없음' }}
+          </td>
+
+          <td>
+            {% if u.status == 'BANNED' %}
+            <span
+              class="badge"
+              style="
+                background-color: #e74c3c;
+                color: white;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 0.85em;
+              "
+              >정지됨</span
+            >
+            {% else %}
+            <span class="badge badge-active">정상</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if u.role == 'admin' or u.role == 'ADMIN' %}
+            <span style="color: #7f8c8d; font-size: 0.9em"
+              >관리자 (변경 불가)</span
+            >
+            {% else %} {% if u.status == 'BANNED' %}
+            <form
+              action="{{url_for('admin.admin_user_toggle_ban')}}"
+              method="POST"
+              style="display: inline"
+              onsubmit="return confirm('이 사용자의 정지를 해제하시겠습니까?');"
+            >
+              <input type="hidden" name="user_id" value="{{ u.id }}" />
+              <input type="hidden" name="new_status" value="ACTIVE" />
+              <button
+                type="submit"
+                class="btn btn-outline"
+                style="padding: 0.4rem; border: 1px solid #ccc; cursor: pointer"
+              >
+                정지 해제
+              </button>
+            </form>
+            {% else %}
+            <form
+              action="{{url_for('admin.admin_user_toggle_ban')}}"
+              method="POST"
+              onsubmit="
+                return confirm('이 사용자를 강제 정지(Ban) 시키겠습니까?');
+              "
+            >
+              <input type="hidden" name="user_id" value="{{ u.id }}" />
+              <input type="hidden" name="new_status" value="BANNED" />
+              <button
+                type="submit"
+                class="btn btn-danger"
+                style="padding: 0.4rem; border: none; cursor: pointer"
+              >
+                계정 정지
+              </button>
+            </form>
+            {% endif %} {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td
+            colspan="5"
+            style="text-align: center; padding: 3rem; color: #7f8c8d"
+          >
+            가입한 사용자가 없습니다.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div
+      class="pagination"
+      style="margin-top: 2rem; display: flex; justify-content: center; gap: 5px"
+    >
+      {% if current_page > 1 %}
+      <a
+        href="{{ url_for('admin.admin_users', search=search_query, page=current_page - 1) }}"
+        class="page-btn"
+        >&lt;</a
+      >
+      {% else %}
+      <a class="page-btn" style="color: #ccc; cursor: not-allowed">&lt;</a>
+      {% endif %} {% for p in range(1, total_pages + 1) %}
+      <a
+        href="{{ url_for('admin.admin_users', search=search_query, page=p) }}"
+        class="page-btn {% if p == current_page %}active{% endif %}"
+      >
+        {{ p }}
+      </a>
+      {% endfor %} {% if current_page < total_pages %}
+      <a
+        href="{{ url_for('admin.admin_users', search=search_query, page=current_page + 1) }}"
+        class="page-btn"
+        >&gt;</a
+      >
+      {% else %}
+      <a class="page-btn" style="color: #ccc; cursor: not-allowed">&gt;</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

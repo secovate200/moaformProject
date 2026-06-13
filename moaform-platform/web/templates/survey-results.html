@@ -1,0 +1,54 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container">
+  <div class="page-title">{{ survey.title }} 응답 결과 (총 {{ total }}명)</div>
+
+  {% for q in questions %}
+  <div class="card" style="margin-bottom: 2rem">
+    <h3 style="margin-bottom: 1.5rem">
+      Q{{ loop.index }}. {{ q.question_text }} ({{ '객관식' if q.question_type
+      == 'MULTIPLE_CHOICE' else '주관식' }})
+    </h3>
+
+    {% if q.question_type == 'MULTIPLE_CHOICE' %} {% set q_total
+    =　q.options_result | map(attribute='selection_count') | sum %} {% for opt
+    in　q.options_result %} {% set percent = (opt.selection_count / q_total
+    *　100)|round|int if q_total > 0 else 0 %}
+    <div style="margin-bottom: 1rem">
+      <div style="display: flex; justify-content: space-between">
+        <span>{{ opt.option_text }} ({{ opt.selection_count }}명)</span>
+        <strong>{{ percent }}%</strong>
+      </div>
+      <div class="result-bar-bg">
+        <div class="result-bar-fill" style="width: {{ percent }}%"></div>
+      </div>
+    </div>
+    {% endfor %} {% elif q.question_type == 'SHORT_ANSWER' %}
+    <div class="answer-list">
+      {% for ans in q.text_results %}
+      <div class="answer-item">
+        <div class="answer-text">{{ ans.short_answer_text | safe }}</div>
+      </div>
+      {% else %}
+      <div class="answer-item">
+        <div class="answer-text" style="color: #b2bec3">
+          아직 등록된 주관식 답변이 없습니다.
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if q.total_pages > 1 %}
+    <div class="pagination">
+      {% for p in range(1, q.total_pages + 1) %}
+      <a
+        href="{{ url_for('survey.surveyresult', id=survey.id, **{('page_' ~ q.id): p}) }}"
+        class="page-btn {{ 'active' if p == q.current_page else '' }}"
+        >{{ p }}</a
+      >
+      {% endfor %}
+    </div>
+    {% endif %} {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

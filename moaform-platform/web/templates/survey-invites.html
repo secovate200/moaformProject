@@ -1,0 +1,80 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container">
+  <div class="page-title">[{{ survey.title }}] - 초대 관리</div>
+
+  <div class="card">
+    <form
+      action="{{url_for('survey_private.surveyinvites')}}"
+      method="POST"
+      style="display: flex; gap: 1rem; margin-bottom: 2rem"
+    >
+      <input type="hidden" name="survey_id" value="{{ survey.id }}" />
+
+      <input
+        type="email"
+        name="email"
+        class="form-control"
+        placeholder="초대할 사용자의 이메일 주소 입력"
+        required
+      />
+      <button type="submit" class="btn btn-primary" style="white-space: nowrap">
+        초대장 발송
+      </button>
+    </form>
+
+    <h4 style="margin-bottom: 1rem">초대된 사용자 목록</h4>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>이메일</th>
+          <th>상태</th>
+          <th>관리</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for invite in invites %}
+        <tr>
+          <td>{{ invite.email }}</td>
+          <td>
+            {% if invite.status == '응답 완료' %}
+            <span style="color: green; font-weight: bold">응답 완료</span>
+            {% else %}
+            <span style="color: var(--text-muted)">미응답</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if invite.status == '미응답' %}
+            <a
+              href="{{ url_for('survey_private.survey_invite_delete', survey_id=survey.id, user_id=invite.target_user_id) }}"
+              class="btn btn-danger"
+              style="
+                padding: 0.2rem 0.5rem;
+                font-size: 0.8rem;
+                text-decoration: none;
+                display: inline-block;
+              "
+              onclick="
+                return confirm('정말 이 사용자의 초대를 취소하시겠습니까?');
+              "
+            >
+              초대 취소
+            </a>
+            {% else %} - {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td
+            colspan="3"
+            style="text-align: center; color: #b2bec3; padding: 2rem"
+          >
+            아직 초대된 사용자가 없습니다. 위 입력창을 통해 초대장을 전송해
+            보세요.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

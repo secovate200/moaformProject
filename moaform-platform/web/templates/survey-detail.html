@@ -1,0 +1,59 @@
+{% extends 'base.html' %} {% block content %}
+
+<div class="container">
+  <div class="card">
+    <h1 class="page-title" style="margin-bottom: 0.5rem">{{ survey.title }}</h1>
+    <p style="color: var(--text-muted); margin-bottom: 2rem">
+      {{ survey.description }}
+    </p>
+
+    <form action="{{survey.survey}}" method="POST">
+      <input type="hidden" name="survey_id" value="{{ survey.id }}" />
+
+      {% for q in questions %}
+      <div class="question-block">
+        <label class="form-label"
+          >{{ loop.index }}. {{ q.question_text | safe }}</label
+        >
+
+        {% if q.question_type == 'MULTIPLE_CHOICE' %}
+        <div class="form-group" style="margin-top: 1rem">
+          {% for opt in q.options %}
+          <label>
+            <input
+              type="radio"
+              name="q_{{ q.id }}"
+              value="{{ opt.id }}"
+              required
+            />
+            {{ opt.option_text | safe }} </label
+          ><br />
+          {% endfor %}
+        </div>
+
+        {% elif q.question_type == 'SHORT_ANSWER' %}
+        <div style="margin-top: 1rem">
+          <input
+            type="text"
+            name="q_{{ q.id }}"
+            class="form-control"
+            placeholder="답변을 입력해주세요."
+            required
+          />
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div style="text-align: center; padding: 3rem; color: #7f8c8d">
+        접수된 질문 문항이 없는 설문조사입니다.
+      </div>
+      {% endfor %} {% if questions %}
+      <button type="submit" class="btn btn-primary" style="margin-top: 2rem">
+        설문 제출하기
+      </button>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+{% endblock %}
